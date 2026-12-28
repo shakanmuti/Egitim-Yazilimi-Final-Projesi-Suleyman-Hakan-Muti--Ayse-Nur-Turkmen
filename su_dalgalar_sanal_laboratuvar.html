@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Su Dalgaları Sanal Laboratuvarı | 10. Sınıf Fizik BDE</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Özel Slider (Sürgü) Stilleri */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0ea5e9;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* Laboratuvar Izgara Arka Planı */
+        .tank-bg {
+            background-color: #022c43;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* İnce Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.8); }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 h-screen flex flex-col overflow-hidden transition-colors duration-200 font-sans">
+
+    <!-- =========================================================
+         ÜST BAŞLIK ÇUBUĞU (KOMPAKT WIDESCREEN DASHBOARD HEADER)
+         ========================================================= -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-2.5 flex items-center justify-between gap-4 shrink-0 shadow-sm z-30">
+        <!-- Logo ve Başlık -->
+        <div class="flex items-center gap-3 min-w-fit">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2.5-4 5.5-4 8 0s5.5 4 8 0c1.2-1.8 2.5-2.8 4-2.8M2 17c2.5-4 5.5-4 8 0s5.5 4 8 0c1.2-1.8 2.5-2.8 4-2.8"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    Su Dalgaları Sanal Laboratuvarı
+                </h1>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                    10. Sınıf Fizik • Bilgisayar Destekli Eğitim Yazılımı
+                </p>
+            </div>
+        </div>
+
+        <!-- Orta: Sekme Menüsü -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto py-0.5" aria-label="Modüller">
+            <button data-tab="basic" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-sky-600 text-white shadow-sm">
+                Temel Özellikler
+            </button>
+            <button data-tab="reflection" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                Yansıma
+            </button>
+            <button data-tab="refraction" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                Kırılma
+            </button>
+            <button data-tab="interference" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                Girişim
+            </button>
+            <button data-tab="quiz" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                Mini Test (10 Soru)
+            </button>
+        </nav>
+
+        <!-- Sağ: Oynat/Duraklat, Sıfırla ve Tema -->
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+                <span id="playPauseIcon">⏸</span>
+                <span id="playPauseLabel">Duraklat</span>
+            </button>
+            <button id="resetBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Ayarları Sıfırla">
+                ↺ Sıfırla
+            </button>
+            <button id="themeToggle" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Koyu / Açık Tema">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         ANA ÇALIŞMA ALANI: 3 SÜTUNLU YATAY MASAÜSTÜ DASHBOARD
+         ========================================================= -->
+    <main id="simDashboard" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 overflow-hidden min-h-0">
+
+        <!-- 1. SOL SÜTUN: KONTROL PANELİ (280px - ~2.5/12 -> col-span-3) -->
+        <aside class="lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 flex flex-col gap-4 overflow-y-auto min-h-0">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    Kontrol Paneli
+                </h2>
+                <span id="activeModuleBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300">
+                    Temel
+                </span>
+            </div>
+
+            <!-- Ortak Kontroller: Frekans ve Genlik -->
+            <div class="space-y-3">
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="freqSlider" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Frekans (f)</label>
+                        <span id="freqVal" class="text-xs font-bold text-sky-600 dark:text-sky-400">2.0 Hz</span>
+                    </div>
+                    <input id="freqSlider" type="range" min="0.5" max="4.0" step="0.1" value="2.0" class="w-full bg-slate-200 dark:bg-slate-700">
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="ampSlider" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Genlik (A)</label>
+                        <span id="ampVal" class="text-xs font-bold text-cyan-600 dark:text-cyan-400">2.0 cm</span>
+                    </div>
+                    <input id="ampSlider" type="range" min="0.5" max="4.0" step="0.1" value="2.0" class="w-full bg-slate-200 dark:bg-slate-700">
+                </div>
+            </div>
+
+            <!-- Modül 1: Temel Özellikler -->
+            <div id="panel-basic" class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Kaynak Tipi</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="basicLinearBtn" class="py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-sky-600 text-white border-sky-600">Doğrusal</button>
+                        <button id="basicCircularBtn" class="py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">Dairesel</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="depthSlider" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Su Derinliği (h)</label>
+                        <span id="depthVal" class="text-xs font-bold text-cyan-600 dark:text-cyan-400">4.0 cm</span>
+                    </div>
+                    <input id="depthSlider" type="range" min="1.0" max="8.0" step="0.2" value="4.0" class="w-full bg-slate-200 dark:bg-slate-700">
+                    <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                        <span>Sığ (1 cm)</span>
+                        <span>Derin (8 cm)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modül 2: Yansıma -->
+            <div id="panel-reflection" class="hidden space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Gelen Dalga Tipi</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="refLinearBtn" class="py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-sky-600 text-white border-sky-600">Doğrusal</button>
+                        <button id="refCircularBtn" class="py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">Dairesel</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Engel Tipi</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button data-obs="flat" class="obs-btn py-1.5 rounded-xl text-xs font-semibold border transition bg-sky-600 text-white border-sky-600">Düz</button>
+                        <button data-obs="concave" class="obs-btn py-1.5 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">Çukur</button>
+                        <button data-obs="convex" class="obs-btn py-1.5 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">Tümsek</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="obsAngleSlider" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Engel Açısı</label>
+                        <span id="obsAngleVal" class="text-xs font-bold text-sky-600 dark:text-sky-400">0°</span>
+                    </div>
+                    <input id="obsAngleSlider" type="range" min="-35" max="35" step="5" value="0" class="w-full bg-slate-200 dark:bg-slate-700">
+                </div>
+                <p id="reflectionNote" class="text-[11px] leading-relaxed p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    <strong>Düz Engel:</strong> Doğrusal dalgalar gelme açısı = yansıma açısı kuralına göre yine doğrusal olarak yansır.
+                </p>
+            </div>
+
+            <!-- Modül 3: Kırılma -->
+            <div id="panel-refraction" class="hidden space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Ortam Geçişi (Sol → Sağ)</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="dirDeepShallowBtn" class="py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition bg-sky-600 text-white border-sky-600">Derin → Sığ</button>
+                        <button id="dirShallowDeepBtn" class="py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">Sığ → Derin</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="leftDepthSlider" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Sol Ortam Derinliği</label>
+                        <span id="leftDepthVal" class="text-xs font-bold text-cyan-600 dark:text-cyan-400">6.0 cm</span>
+                    </div>
+                    <input id="leftDepthSlider" type="range" min="1.5" max="8.0" step="0.5" value="6.0" class="w-full bg-slate-200 dark:bg-slate-700">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="rightDepthSlider" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Sağ Ortam Derinliği</label>
+                        <span id="rightDepthVal" class="text-xs font-bold text-cyan-600 dark:text-cyan-400">2.0 cm</span>
+                    </div>
+                    <input id="rightDepthSlider" type="range" min="1.5" max="8.0" step="0.5" value="2.0" class="w-full bg-slate-200 dark:bg-slate-700">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="incAngleSlider" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Geliş Açısı (θ₁)</label>
+                        <span id="incAngleVal" class="text-xs font-bold text-sky-600 dark:text-sky-400">25°</span>
+                    </div>
+                    <input id="incAngleSlider" type="range" min="0" max="45" step="5" value="25" class="w-full bg-slate-200 dark:bg-slate-700">
+                </div>
+            </div>
+
+            <!-- Modül 4: Girişim -->
+            <div id="panel-interference" class="hidden space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="sourceDistSlider" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Kaynaklar Arası Mesafe (d)</label>
+                        <span id="sourceDistVal" class="text-xs font-bold text-sky-600 dark:text-sky-400">120 px</span>
+                    </div>
+                    <input id="sourceDistSlider" type="range" min="40" max="240" step="10" value="120" class="w-full bg-slate-200 dark:bg-slate-700">
+                </div>
+                <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-[11px] leading-relaxed text-sky-900 dark:text-sky-100">
+                    <strong>Eş Fazlı İki Kaynak (K₁ ve K₂):</strong> Parlak bölgeler <strong>yapıcı girişimi (dalga katarı)</strong>, koyu çizgiler ise <strong>yıkıcı girişimi (düğüm çizgisi)</strong> gösterir.
+                </div>
+            </div>
+
+            <!-- Laboratuvar Araçları -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 mt-auto">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Laboratuvar Araçları</label>
+                <button id="toggleRulerBtn" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-semibold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition flex items-center justify-center gap-2">
+                    <span>📏</span>
+                    <span id="rulerBtnLabel">Dijital Cetveli Göster</span>
+                </button>
+                <button id="stroboscopeBtn" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-semibold border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition flex items-center justify-center gap-2">
+                    <span>⚡</span>
+                    <span id="stroboscopeBtnLabel">Stroboskop Modu: Kapalı</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 2. ORTA SÜTUN: SİMÜLASYON ALANI VE CANLI OSİLOSKOP -->
+        <section class="lg:col-span-6 flex flex-col gap-3 min-h-0">
+            <!-- Sanal Dalga Leğeni Canvas -->
+            <div class="flex-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-2.5 flex flex-col min-h-0">
+                <div class="flex items-center justify-between px-1 pb-2 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="canvasHeading" class="text-xs font-bold text-slate-700 dark:text-slate-200">Üstten Görünümlü Sanal Dalga Leğeni</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">Cetveli açıp dalga boyu (λ) ölçebilirsiniz.</span>
+                </div>
+                <div id="waveTankContainer" class="relative flex-1 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 tank-bg select-none min-h-0">
+                    <canvas id="waveCanvas" class="block w-full h-full"></canvas>
+                    <div id="stroboscopeBadge" class="hidden absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-indigo-600/90 text-white text-[11px] font-semibold shadow">
+                        ⚡ Stroboskop Aktif
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alt Grafik: Canlı Yan Kesit (Osiloskop) Profili -->
+            <div class="h-32 sm:h-36 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-2.5 flex flex-col shrink-0">
+                <div class="flex items-center justify-between px-1 pb-1">
+                    <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Canlı Yan Kesit (Osiloskop) Profili</span>
+                    <span class="text-[10px] text-slate-400">Tepe • Çukur • Genlik (A)</span>
+                </div>
+                <div id="profileContainer" class="flex-1 rounded-xl overflow-hidden bg-slate-950 border border-slate-300 dark:border-slate-700 min-h-0">
+                    <canvas id="profileCanvas" class="block w-full h-full"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SAĞ SÜTUN: VERİ, GÖREV VE ÖLÇÜM PANELİ -->
+        <aside class="lg:col-span-3 flex flex-col gap-3 overflow-y-auto min-h-0">
+
+            <!-- Kart 1: Canlı Formül ve Veri Kartı -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 shrink-0">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Canlı Veri &amp; Formül</h3>
+                    <span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-bold">v = λ · f</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2 text-center border border-slate-100 dark:border-slate-700/50">
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400">Dalga Hızı (v)</div>
+                        <div id="valSpeed" class="text-sm font-extrabold text-sky-600 dark:text-sky-400">20.0 cm/s</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2 text-center border border-slate-100 dark:border-slate-700/50">
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400">Dalga Boyu (λ)</div>
+                        <div id="valLambda" class="text-sm font-extrabold text-cyan-600 dark:text-cyan-400">10.0 cm</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2 text-center border border-slate-100 dark:border-slate-700/50">
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400">Frekans (f)</div>
+                        <div id="valFreq" class="text-sm font-extrabold text-slate-800 dark:text-white">2.0 Hz</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2 text-center border border-slate-100 dark:border-slate-700/50">
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400">Periyot (T)</div>
+                        <div id="valPeriod" class="text-sm font-extrabold text-slate-800 dark:text-white">0.50 s</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kart 2: Laboratuvar Görevleri -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 shrink-0">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Laboratuvar Görevleri</h3>
+                <div class="space-y-2 text-[11px]">
+                    <div id="task1" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-start gap-2 transition">
+                        <span id="task1Icon" class="text-sm">⬜</span>
+                        <div>
+                            <div class="font-semibold text-slate-800 dark:text-slate-100">Hızı sabit tutup dalga boyunu küçült</div>
+                            <div class="text-slate-500 dark:text-slate-400">Derinlik = 4 cm iken frekansı ≥ 3.0 Hz yap.</div>
+                        </div>
+                    </div>
+                    <div id="task2" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-start gap-2 transition">
+                        <span id="task2Icon" class="text-sm">⬜</span>
+                        <div>
+                            <div class="font-semibold text-slate-800 dark:text-slate-100">Derin ortamda dalga boyunu büyüt</div>
+                            <div class="text-slate-500 dark:text-slate-400">Su derinliğini ≥ 6.5 cm yap (λ artar).</div>
+                        </div>
+                    </div>
+                    <div id="task3" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-start gap-2 transition">
+                        <span id="task3Icon" class="text-sm">⬜</span>
+                        <div>
+                            <div class="font-semibold text-slate-800 dark:text-slate-100">Girişim desenini incele</div>
+                            <div class="text-slate-500 dark:text-slate-400">Girişim sekmesine geç ve iki kaynağı gözlemle.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kart 3: Ölçüm Kayıt Tablosu -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 flex-1 flex flex-col min-h-[160px]">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ölçüm Kayıt Tablosu</h3>
+                    <button id="clearLogBtn" type="button" class="text-[11px] font-semibold text-rose-500 hover:text-rose-600 transition">Temizle</button>
+                </div>
+                <button id="recordBtn" type="button" class="w-full py-1.5 mb-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                    + Ölçümü Kaydet
+                </button>
+                <div class="flex-1 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+                    <table class="w-full text-[11px] text-left">
+                        <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 sticky top-0">
+                            <tr>
+                                <th class="py-1.5 px-2">f (Hz)</th>
+                                <th class="py-1.5 px-2">h (cm)</th>
+                                <th class="py-1.5 px-2">v</th>
+                                <th class="py-1.5 px-2">λ (cm)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                            <tr id="emptyLogRow">
+                                <td colspan="4" class="py-4 text-center text-slate-400">Henüz kayıt yok.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- =========================================================
+         MİNİ DEĞERLENDİRME TESTİ (10 SORU)
+         ========================================================= -->
+    <main id="quizDashboard" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Su Dalgaları Mini Değerlendirme Testi</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">10. Sınıf Fizik Müfredatı • 10 Çoktan Seçmeli Soru (Her soru 10 puan)</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="px-4 py-2 rounded-xl bg-sky-50 dark:bg-sky-900/40 border border-sky-200 dark:border-sky-800 text-center">
+                        <span class="block text-[10px] font-semibold uppercase text-sky-600 dark:text-sky-300">Skor</span>
+                        <span id="quizScoreText" class="text-lg font-extrabold text-sky-700 dark:text-sky-200">0 / 100</span>
+                    </div>
+                    <button id="retryQuizBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                        ↺ Tekrar Çöz
+                    </button>
+                </div>
+            </div>
+
+            <!-- İlerleme Çubuğu -->
+            <div class="mt-4">
+                <div class="flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                    <span id="quizProgressLabel">İlerleme: 0 / 10 soru yanıtlandı</span>
+                    <span id="quizPercentLabel">%0</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="quizProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Sorular Listesi -->
+            <div id="quizList" class="mt-6 space-y-5"></div>
+
+            <!-- Test Sonu Skor Özeti -->
+            <div id="quizSummary" class="hidden mt-6 p-5 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-600 text-white text-center shadow-md">
+                <h3 class="text-lg font-extrabold">Test Tamamlandı!</h3>
+                <p id="quizSummaryText" class="text-sm mt-1 opacity-95"></p>
+                <button id="summaryRetryBtn" type="button" class="mt-3 px-5 py-2 rounded-xl bg-white text-sky-700 text-xs font-bold shadow hover:bg-sky-50 transition">
+                    Testi Tekrar Çöz
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /* =========================================================
+           1. UYGULAMA DURUMU (STATE)
+           ========================================================= */
+        const state = {
+            tab: 'basic', // 'basic' | 'reflection' | 'refraction' | 'interference' | 'quiz'
+            isPlaying: true,
+            stroboscope: false,
+            time: 0,
+            lastTs: 0,
+
+            // Ortak
+            freq: 2.0,
+            amp: 2.0,
+
+            // Temel
+            basicType: 'linear',
+            depth: 4.0,
+            showRuler: false,
+            ruler: { x: 60, y: 120, w: 230, h: 42, dragging: false, ox: 0, oy: 0 },
+
+            // Yansıma
+            refType: 'linear',
+            obsType: 'flat',
+            obsAngle: 0,
+
+            // Kırılma
+            leftDepth: 6.0,
+            rightDepth: 2.0,
+            incAngle: 25,
+
+            // Girişim
+            sourceDist: 120,
+
+            // Görevler
+            tasks: { t1: false, t2: false, t3: false }
+        };
+
+        const waveCanvas = document.getElementById('waveCanvas');
+        const wCtx = waveCanvas.getContext('2d');
+        const waveContainer = document.getElementById('waveTankContainer');
+
+        const profileCanvas = document.getElementById('profileCanvas');
+        const pCtx = profileCanvas.getContext('2d');
+        const profileContainer = document.getElementById('profileContainer');
+
+        function calcPhysics(depthVal = state.depth) {
+            const v = 10 * Math.sqrt(depthVal); // cm/s
+            const f = state.freq;
+            const T = 1 / f;
+            const lambda = v / f;
+            return { v, f, T, lambda };
+        }
+
+        function updateReadouts() {
+            const { v, f, T, lambda } = calcPhysics();
+            document.getElementById('freqVal').textContent = `${f.toFixed(1)} Hz`;
+            document.getElementById('ampVal').textContent = `${state.amp.toFixed(1)} cm`;
+            document.getElementById('depthVal').textContent = `${state.depth.toFixed(1)} cm`;
+            document.getElementById('valSpeed').textContent = `${v.toFixed(1)} cm/s`;
+            document.getElementById('valLambda').textContent = `${lambda.toFixed(1)} cm`;
+            document.getElementById('valFreq').textContent = `${f.toFixed(1)} Hz`;
+            document.getElementById('valPeriod').textContent = `${T.toFixed(2)} s`;
+            checkTasks();
+        }
+
+        function markTaskDone(id, elId, iconId) {
+            if (state.tasks[id]) return;
+            state.tasks[id] = true;
+            const el = document.getElementById(elId);
+            el.className = 'p-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 flex items-start gap-2 transition';
+            document.getElementById(iconId).textContent = '✅';
+        }
+
+        function checkTasks() {
+            if (state.tab === 'basic' && Math.abs(state.depth - 4.0) < 0.05 && state.freq >= 3.0) {
+                markTaskDone('t1', 'task1', 'task1Icon');
+            }
+            if (state.depth >= 6.5) {
+                markTaskDone('t2', 'task2', 'task2Icon');
+            }
+            if (state.tab === 'interference') {
+                markTaskDone('t3', 'task3', 'task3Icon');
+            }
+        }
+
+        /* =========================================================
+           2. CANVAS BOYUTLANDIRMA
+           ========================================================= */
+        function resizeAll() {
+            const dpr = window.devicePixelRatio || 1;
+            const r1 = waveContainer.getBoundingClientRect();
+            if (r1.width > 0 && r1.height > 0) {
+                waveCanvas.width = Math.floor(r1.width * dpr);
+                waveCanvas.height = Math.floor(r1.height * dpr);
+                wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            const r2 = profileContainer.getBoundingClientRect();
+            if (r2.width > 0 && r2.height > 0) {
+                profileCanvas.width = Math.floor(r2.width * dpr);
+                profileCanvas.height = Math.floor(r2.height * dpr);
+                pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+        }
+
+        /* =========================================================
+           3. ÇİZİM FONKSİYONLARI
+           ========================================================= */
+        function drawBasic(w, h) {
+            const { v, lambda } = calcPhysics();
+            const pxPerCm = 8;
+            const lambdaPx = lambda * pxPerCm;
+            const speedPx = v * pxPerCm;
+            const phase = (state.time * speedPx) % lambdaPx;
+
+            // Derinliğe göre arka plan tonu
+            const ratio = (state.depth - 1) / 7;
+            wCtx.fillStyle = `rgb(${12 - ratio * 8}, ${105 - ratio * 55}, ${148 - ratio * 58})`;
+            wCtx.fillRect(0, 0, w, h);
+
+            if (state.basicType === 'linear') {
+                // Dalga kaynağı çubuğu
+                wCtx.fillStyle = '#f59e0b';
+                wCtx.fillRect(10, 14, 10, h - 28);
+
+                for (let x = 20 + phase; x < w; x += lambdaPx) {
+                    const grad = wCtx.createLinearGradient(x - 16, 0, x + 16, 0);
+                    grad.addColorStop(0, 'rgba(186,230,253,0)');
+                    grad.addColorStop(0.5, `rgba(224,242,254,${Math.min(1, 0.45 + state.amp * 0.14)})`);
+                    grad.addColorStop(1, 'rgba(186,230,253,0)');
+                    wCtx.fillStyle = grad;
+                    wCtx.fillRect(x - 16, 0, 32, h);
+
+                    wCtx.strokeStyle = 'rgba(255,255,255,0.85)';
+                    wCtx.lineWidth = 2;
+                    wCtx.beginPath();
+                    wCtx.moveTo(x, 0);
+                    wCtx.lineTo(x, h);
+                    wCtx.stroke();
+                }
+            } else {
+                const cx = w / 2, cy = h / 2;
+                const maxR = Math.hypot(w, h) * 0.65;
+                for (let r = phase; r < maxR; r += lambdaPx) {
+                    if (r < 4) continue;
+                    const alpha = Math.max(0.12, (1 - r / maxR) * Math.min(1, 0.55 + state.amp * 0.12));
+                    wCtx.strokeStyle = `rgba(224,242,254,${alpha})`;
+                    wCtx.lineWidth = 3.5;
+                    wCtx.beginPath();
+                    wCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                    wCtx.stroke();
+                }
+                wCtx.fillStyle = '#f59e0b';
+                wCtx.beginPath();
+                wCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+                wCtx.fill();
+            }
+
+            // Etiket
+            wCtx.fillStyle = 'rgba(15,23,42,0.72)';
+            wCtx.fillRect(14, h - 34, 190, 24);
+            wCtx.fillStyle = '#e0f2fe';
+            wCtx.font = '600 11px Inter, sans-serif';
+            wCtx.fillText(`Derinlik: ${state.depth.toFixed(1)} cm • λ = ${lambda.toFixed(1)} cm`, 22, h - 18);
+        }
+
+        function drawReflection(w, h) {
+            wCtx.fillStyle = '#075985';
+            wCtx.fillRect(0, 0, w, h);
+
+            const lambdaPx = 42;
+            const speedPx = 75;
+            const phase = (state.time * speedPx) % lambdaPx;
+            const rad = (state.obsAngle * Math.PI) / 180;
+            const obsX = w * 0.68;
+            const obsY = h * 0.5;
+            const obsLen = Math.min(h * 0.72, 260);
+
+            // Gelen dalgalar
+            wCtx.strokeStyle = 'rgba(224,242,254,0.88)';
+            wCtx.lineWidth = 3;
+            if (state.refType === 'linear') {
+                for (let x = 20 + phase; x < obsX; x += lambdaPx) {
+                    wCtx.beginPath();
+                    wCtx.moveTo(x, 18);
+                    wCtx.lineTo(x, h - 18);
+                    wCtx.stroke();
+                }
+            } else {
+                const sx = w * 0.14, sy = h * 0.5;
+                for (let r = phase; r < obsX - sx + 20; r += lambdaPx) {
+                    wCtx.beginPath();
+                    wCtx.arc(sx, sy, r, -Math.PI * 0.42, Math.PI * 0.42);
+                    wCtx.stroke();
+                }
+                wCtx.fillStyle = '#f59e0b';
+                wCtx.beginPath();
+                wCtx.arc(sx, sy, 7, 0, Math.PI * 2);
+                wCtx.fill();
+            }
+
+            // Yansıyan dalgalar
+            wCtx.save();
+            wCtx.strokeStyle = 'rgba(253,224,71,0.9)';
+            wCtx.lineWidth = 2.5;
+            wCtx.setLineDash([7, 5]);
+            if (state.obsType === 'flat') {
+                wCtx.translate(obsX, obsY);
+                wCtx.rotate(-2 * rad);
+                for (let d = phase; d < w * 0.55; d += lambdaPx) {
+                    wCtx.beginPath();
+                    wCtx.moveTo(-d, -obsLen * 0.44);
+                    wCtx.lineTo(-d, obsLen * 0.44);
+                    wCtx.stroke();
+                }
+            } else if (state.obsType === 'concave') {
+                const fx = obsX - 120, fy = obsY;
+                for (let r = 14 + ((lambdaPx - phase) % lambdaPx); r < 165; r += lambdaPx) {
+                    wCtx.beginPath();
+                    wCtx.arc(fx, fy, r, -0.58, 0.58);
+                    wCtx.stroke();
+                }
+                wCtx.setLineDash([]);
+                wCtx.fillStyle = '#f43f5e';
+                wCtx.beginPath();
+                wCtx.arc(fx, fy, 5.5, 0, Math.PI * 2);
+                wCtx.fill();
+                wCtx.fillStyle = '#fecdd3';
+                wCtx.font = '700 12px Inter, sans-serif';
+                wCtx.fillText('F (Odak)', fx - 24, fy + 20);
+            } else {
+                const vfx = obsX + 95;
+                for (let r = 95 + phase; r < 275; r += lambdaPx) {
+                    wCtx.beginPath();
+                    wCtx.arc(vfx, obsY, r, Math.PI - 0.58, Math.PI + 0.58);
+                    wCtx.stroke();
+                }
+            }
+            wCtx.restore();
+
+            // Engel
+            wCtx.save();
+            wCtx.translate(obsX, obsY);
+            wCtx.rotate(rad);
+            wCtx.strokeStyle = '#e2e8f0';
+            wCtx.lineWidth = 8;
+            wCtx.lineCap = 'round';
+            wCtx.beginPath();
+            if (state.obsType === 'flat') {
+                wCtx.moveTo(0, -obsLen / 2);
+                wCtx.lineTo(0, obsLen / 2);
+            } else if (state.obsType === 'concave') {
+                wCtx.arc(-85, 0, 125, -0.78, 0.78);
+            } else {
+                wCtx.arc(85, 0, 125, Math.PI - 0.78, Math.PI + 0.78);
+            }
+            wCtx.stroke();
+            wCtx.restore();
+        }
+
+        function drawRefraction(w, h) {
+            const splitX = w / 2;
+            const p1 = calcPhysics(state.leftDepth);
+            const p2 = calcPhysics(state.rightDepth);
+
+            // Derinliğe göre iki farklı mavi tonu
+            const r1 = (state.leftDepth - 1) / 7;
+            const r2 = (state.rightDepth - 1) / 7;
+            wCtx.fillStyle = `rgb(${12 - r1 * 8}, ${122 - r1 * 62}, ${160 - r1 * 55})`;
+            wCtx.fillRect(0, 0, splitX, h);
+            wCtx.fillStyle = `rgb(${12 - r2 * 8}, ${122 - r2 * 62}, ${160 - r2 * 55})`;
+            wCtx.fillRect(splitX, 0, w - splitX, h);
+
+            // Ayırıcı çizgi
+            wCtx.strokeStyle = 'rgba(255,255,255,0.65)';
+            wCtx.lineWidth = 2;
+            wCtx.setLineDash([6, 6]);
+            wCtx.beginPath();
+            wCtx.moveTo(splitX, 0);
+            wCtx.lineTo(splitX, h);
+            wCtx.stroke();
+            wCtx.setLineDash([]);
+
+            const theta1 = (state.incAngle * Math.PI) / 180;
+            const ratio = p2.v / p1.v;
+            const theta2 = Math.asin(Math.min(0.95, Math.sin(theta1) * ratio));
+
+            const l1 = p1.lambda * 4.5;
+            const l2 = p2.lambda * 4.5;
+            const s1 = p1.v * 3.5;
+            const s2 = p2.v * 3.5;
+
+            // Sol ortam
+            wCtx.save();
+            wCtx.beginPath(); wCtx.rect(0, 0, splitX, h); wCtx.clip();
+            wCtx.strokeStyle = 'rgba(224,242,254,0.9)'; wCtx.lineWidth = 3;
+            wCtx.translate(splitX, h / 2); wCtx.rotate(theta1);
+            const ph1 = (state.time * s1) % l1;
+            for (let d = -w; d < w; d += l1) {
+                wCtx.beginPath(); wCtx.moveTo(d + ph1, -h); wCtx.lineTo(d + ph1, h); wCtx.stroke();
+            }
+            wCtx.restore();
+
+            // Sağ ortam
+            wCtx.save();
+            wCtx.beginPath(); wCtx.rect(splitX, 0, w - splitX, h); wCtx.clip();
+            wCtx.strokeStyle = 'rgba(254,240,138,0.92)'; wCtx.lineWidth = 3;
+            wCtx.translate(splitX, h / 2); wCtx.rotate(theta2);
+            const ph2 = (state.time * s2) % l2;
+            for (let d = -w; d < w; d += l2) {
+                wCtx.beginPath(); wCtx.moveTo(d + ph2, -h); wCtx.lineTo(d + ph2, h); wCtx.stroke();
+            }
+            wCtx.restore();
+
+            // Etiketler
+            wCtx.fillStyle = 'rgba(15,23,42,0.72)';
+            wCtx.fillRect(14, 14, 130, 26);
+            wCtx.fillRect(splitX + 14, 14, 130, 26);
+            wCtx.fillStyle = '#fff';
+            wCtx.font = '700 11px Inter, sans-serif';
+            wCtx.fillText(`SOL: ${state.leftDepth.toFixed(1)} cm (${state.leftDepth >= state.rightDepth ? 'Derin' : 'Sığ'})`, 22, 31);
+            wCtx.fillText(`SAĞ: ${state.rightDepth.toFixed(1)} cm (${state.rightDepth > state.leftDepth ? 'Derin' : 'Sığ'})`, splitX + 22, 31);
+        }
+
+        function drawInterference(w, h) {
+            // İki noktasal kaynağın gerçek zamanlı girişim deseni
+            const scale = 3; // Performans için düşük çözünürlüklü ızgara
+            const cols = Math.floor(w / scale);
+            const rows = Math.floor(h / scale);
+            const cx = w / 2;
+            const cy = h / 2;
+            const dHalf = state.sourceDist / 2;
+            const s1x = cx - dHalf, s1y = cy;
+            const s2x = cx + dHalf, s2y = cy;
+
+            const k = (2 * Math.PI) / Math.max(18, (180 / state.freq) * 0.45);
+            const omega = 2 * Math.PI * state.freq;
+
+            const img = wCtx.createImageData(w, h);
+            const data = img.data;
+
+            for (let py = 0; py < rows; py++) {
+                const y = py * scale;
+                for (let px = 0; px < cols; px++) {
+                    const x = px * scale;
+                    const r1 = Math.hypot(x - s1x, y - s1y);
+                    const r2 = Math.hypot(x - s2x, y - s2y);
+                    const val = 0.5 * (Math.sin(k * r1 - omega * state.time) + Math.sin(k * r2 - omega * state.time));
+                    // -1..1 -> mavi/turkuaz/parlak beyaz
+                    const norm = (val + 1) * 0.5;
+                    const cr = Math.floor(6 + norm * 190);
+                    const cg = Math.floor(45 + norm * 195);
+                    const cb = Math.floor(85 + norm * 170);
+
+                    for (let sy = 0; sy < scale; sy++) {
+                        for (let sx = 0; sx < scale; sx++) {
+                            const idx = ((py * scale + sy) * w + (px * scale + sx)) * 4;
+                            data[idx] = cr;
+                            data[idx + 1] = cg;
+                            data[idx + 2] = cb;
+                            data[idx + 3] = 255;
+                        }
+                    }
+                }
+            }
+            wCtx.putImageData(img, 0, 0);
+
+            // Kaynakları çiz
+            [ { x: s1x, label: 'K₁' }, { x: s2x, label: 'K₂' } ].forEach(s => {
+                wCtx.fillStyle = '#f59e0b';
+                wCtx.beginPath();
+                wCtx.arc(s.x, cy, 8, 0, Math.PI * 2);
+                wCtx.fill();
+                wCtx.strokeStyle = '#fff';
+                wCtx.lineWidth = 2;
+                wCtx.stroke();
+                wCtx.fillStyle = '#fff';
+                wCtx.font = '700 12px Inter, sans-serif';
+                wCtx.fillText(s.label, s.x - 8, cy - 14);
+            });
+        }
+
+        function drawRuler() {
+            const r = state.ruler;
+            wCtx.save();
+            wCtx.shadowColor = 'rgba(0,0,0,0.4)';
+            wCtx.shadowBlur = 10;
+            wCtx.fillStyle = 'rgba(254, 243, 199, 0.95)';
+            wCtx.strokeStyle = '#d97706';
+            wCtx.lineWidth = 2;
+            wCtx.beginPath();
+            wCtx.roundRect(r.x, r.y, r.w, r.h, 8);
+            wCtx.fill();
+            wCtx.stroke();
+            wCtx.restore();
+
+            wCtx.strokeStyle = '#78350f';
+            wCtx.fillStyle = '#78350f';
+            wCtx.font = '600 10px Inter, sans-serif';
+            const step = 8; // 8px = 1 cm
+            let cm = 0;
+            for (let dx = 12; dx < r.w - 10; dx += step) {
+                const big = cm % 5 === 0;
+                wCtx.lineWidth = big ? 1.8 : 1;
+                wCtx.beginPath();
+                wCtx.moveTo(r.x + dx, r.y);
+                wCtx.lineTo(r.x + dx, r.y + (big ? 14 : 8));
+                wCtx.stroke();
+                if (big) wCtx.fillText(`${cm}`, r.x + dx - 3, r.y + 27);
+                cm++;
+            }
+            wCtx.fillText('cm (Sürükle)', r.x + r.w - 72, r.y + 34);
+        }
+
+        function drawProfile() {
+            const rect = profileContainer.getBoundingClientRect();
+            const w = rect.width, h = rect.height;
+            if (w <= 0 || h <= 0) return;
+
+            pCtx.clearRect(0, 0, w, h);
+            const midY = h / 2;
+
+            // Eksen çizgisi
+            pCtx.strokeStyle = 'rgba(148,163,184,0.35)';
+            pCtx.lineWidth = 1;
+            pCtx.setLineDash([4, 4]);
+            pCtx.beginPath();
+            pCtx.moveTo(0, midY);
+            pCtx.lineTo(w, midY);
+            pCtx.stroke();
+            pCtx.setLineDash([]);
+
+            const { lambda, v } = calcPhysics();
+            const pxPerCm = 8;
+            const k = (2 * Math.PI) / Math.max(20, lambda * pxPerCm);
+            const omega = k * (v * pxPerCm);
+            const ampPx = Math.min(h * 0.38, state.amp * 9.5);
+
+            pCtx.strokeStyle = '#38bdf8';
+            pCtx.lineWidth = 2.5;
+            pCtx.beginPath();
+            for (let x = 0; x <= w; x += 2) {
+                const y = midY - Math.sin(k * x - omega * state.time) * ampPx;
+                if (x === 0) pCtx.moveTo(x, y);
+                else pCtx.lineTo(x, y);
+            }
+            pCtx.stroke();
+
+            // Genlik etiketi
+            pCtx.fillStyle = '#7dd3fc';
+            pCtx.font = '600 10px Inter, sans-serif';
+            pCtx.fillText(`A = ${state.amp.toFixed(1)} cm  |  f = ${state.freq.toFixed(1)} Hz`, 10, 16);
+        }
+
+        /* =========================================================
+           4. ANİMASYON DÖNGÜSÜ
+           ========================================================= */
+        function animate(ts) {
+            if (!state.lastTs) state.lastTs = ts;
+            const dt = (ts - state.lastTs) / 1000;
+            state.lastTs = ts;
+
+            if (state.isPlaying && !state.stroboscope && state.tab !== 'quiz') {
+                state.time += Math.min(dt, 0.05);
+            }
+
+            if (state.tab !== 'quiz') {
+                const rect = waveContainer.getBoundingClientRect();
+                const w = rect.width, h = rect.height;
+                wCtx.clearRect(0, 0, w, h);
+
+                if (state.tab === 'basic') drawBasic(w, h);
+                else if (state.tab === 'reflection') drawReflection(w, h);
+                else if (state.tab === 'refraction') drawRefraction(w, h);
+                else if (state.tab === 'interference') drawInterference(w, h);
+
+                if (state.showRuler) drawRuler();
+                drawProfile();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        /* =========================================================
+           5. ETKİLEŞİMLER VE OLAYLAR
+           ========================================================= */
+        // Sekme Geçişleri
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const t = btn.dataset.tab;
+                state.tab = t;
+
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.className = 'tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700';
+                });
+                btn.className = 'tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-sky-600 text-white shadow-sm';
+
+                const isQuiz = t === 'quiz';
+                document.getElementById('simDashboard').classList.toggle('hidden', isQuiz);
+                document.getElementById('quizDashboard').classList.toggle('hidden', !isQuiz);
+
+                if (!isQuiz) {
+                    const labels = { basic: 'Temel', reflection: 'Yansıma', refraction: 'Kırılma', interference: 'Girişim' };
+                    document.getElementById('activeModuleBadge').textContent = labels[t];
+                    document.getElementById('panel-basic').classList.toggle('hidden', t !== 'basic');
+                    document.getElementById('panel-reflection').classList.toggle('hidden', t !== 'reflection');
+                    document.getElementById('panel-refraction').classList.toggle('hidden', t !== 'refraction');
+                    document.getElementById('panel-interference').classList.toggle('hidden', t !== 'interference');
+                    resizeAll();
+                    checkTasks();
+                }
+            });
+        });
+
+        // Ortak Slider'lar
+        document.getElementById('freqSlider').addEventListener('input', e => {
+            state.freq = parseFloat(e.target.value);
+            updateReadouts();
+        });
+        document.getElementById('ampSlider').addEventListener('input', e => {
+            state.amp = parseFloat(e.target.value);
+            updateReadouts();
+        });
+        document.getElementById('depthSlider').addEventListener('input', e => {
+            state.depth = parseFloat(e.target.value);
+            updateReadouts();
+        });
+
+        // Temel Dalga Tipi
+        document.getElementById('basicLinearBtn').addEventListener('click', () => {
+            state.basicType = 'linear';
+            document.getElementById('basicLinearBtn').className = 'py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-sky-600 text-white border-sky-600';
+            document.getElementById('basicCircularBtn').className = 'py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        });
+        document.getElementById('basicCircularBtn').addEventListener('click', () => {
+            state.basicType = 'circular';
+            document.getElementById('basicCircularBtn').className = 'py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-sky-600 text-white border-sky-600';
+            document.getElementById('basicLinearBtn').className = 'py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        });
+
+        // Yansıma Kontrolleri
+        document.getElementById('refLinearBtn').addEventListener('click', () => {
+            state.refType = 'linear';
+            document.getElementById('refLinearBtn').className = 'py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-sky-600 text-white border-sky-600';
+            document.getElementById('refCircularBtn').className = 'py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        });
+        document.getElementById('refCircularBtn').addEventListener('click', () => {
+            state.refType = 'circular';
+            document.getElementById('refCircularBtn').className = 'py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-sky-600 text-white border-sky-600';
+            document.getElementById('refLinearBtn').className = 'py-1.5 px-2 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        });
+        document.querySelectorAll('.obs-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.obsType = btn.dataset.obs;
+                document.querySelectorAll('.obs-btn').forEach(b => {
+                    b.className = 'obs-btn py-1.5 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+                });
+                btn.className = 'obs-btn py-1.5 rounded-xl text-xs font-semibold border transition bg-sky-600 text-white border-sky-600';
+                const note = document.getElementById('reflectionNote');
+                if (state.obsType === 'flat') note.innerHTML = '<strong>Düz Engel:</strong> Doğrusal dalgalar gelme açısı = yansıma açısı kuralına göre yine doğrusal olarak yansır.';
+                else if (state.obsType === 'concave') note.innerHTML = '<strong>Çukur Engel:</strong> Gelen paralel doğrusal dalgalar <strong>odak noktasında (F)</strong> toplanacak şekilde daireselleşerek yansır.';
+                else note.innerHTML = '<strong>Tümsek Engel:</strong> Gelen doğrusal dalgalar engelin arkasındaki odak noktasından dağılıyormuş gibi yansır.';
+            });
+        });
+        document.getElementById('obsAngleSlider').addEventListener('input', e => {
+            state.obsAngle = parseInt(e.target.value, 10);
+            document.getElementById('obsAngleVal').textContent = `${state.obsAngle}°`;
+        });
+
+        // Kırılma Kontrolleri
+        document.getElementById('dirDeepShallowBtn').addEventListener('click', () => {
+            state.leftDepth = 6.0; state.rightDepth = 2.0;
+            document.getElementById('leftDepthSlider').value = 6.0;
+            document.getElementById('rightDepthSlider').value = 2.0;
+            document.getElementById('leftDepthVal').textContent = '6.0 cm';
+            document.getElementById('rightDepthVal').textContent = '2.0 cm';
+            document.getElementById('dirDeepShallowBtn').className = 'py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition bg-sky-600 text-white border-sky-600';
+            document.getElementById('dirShallowDeepBtn').className = 'py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        });
+        document.getElementById('dirShallowDeepBtn').addEventListener('click', () => {
+            state.leftDepth = 2.0; state.rightDepth = 6.0;
+            document.getElementById('leftDepthSlider').value = 2.0;
+            document.getElementById('rightDepthSlider').value = 6.0;
+            document.getElementById('leftDepthVal').textContent = '2.0 cm';
+            document.getElementById('rightDepthVal').textContent = '6.0 cm';
+            document.getElementById('dirShallowDeepBtn').className = 'py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition bg-sky-600 text-white border-sky-600';
+            document.getElementById('dirDeepShallowBtn').className = 'py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        });
+        document.getElementById('leftDepthSlider').addEventListener('input', e => {
+            state.leftDepth = parseFloat(e.target.value);
+            document.getElementById('leftDepthVal').textContent = `${state.leftDepth.toFixed(1)} cm`;
+        });
+        document.getElementById('rightDepthSlider').addEventListener('input', e => {
+            state.rightDepth = parseFloat(e.target.value);
+            document.getElementById('rightDepthVal').textContent = `${state.rightDepth.toFixed(1)} cm`;
+        });
+        document.getElementById('incAngleSlider').addEventListener('input', e => {
+            state.incAngle = parseInt(e.target.value, 10);
+            document.getElementById('incAngleVal').textContent = `${state.incAngle}°`;
+        });
+
+        // Girişim Kontrolleri
+        document.getElementById('sourceDistSlider').addEventListener('input', e => {
+            state.sourceDist = parseInt(e.target.value, 10);
+            document.getElementById('sourceDistVal').textContent = `${state.sourceDist} px`;
+        });
+
+        // Cetvel ve Stroboskop
+        document.getElementById('toggleRulerBtn').addEventListener('click', () => {
+            state.showRuler = !state.showRuler;
+            document.getElementById('rulerBtnLabel').textContent = state.showRuler ? 'Dijital Cetveli Gizle' : 'Dijital Cetveli Göster';
+        });
+        document.getElementById('stroboscopeBtn').addEventListener('click', () => {
+            state.stroboscope = !state.stroboscope;
+            document.getElementById('stroboscopeBtnLabel').textContent = state.stroboscope ? 'Stroboskop Modu: Açık' : 'Stroboskop Modu: Kapalı';
+            document.getElementById('stroboscopeBadge').classList.toggle('hidden', !state.stroboscope);
+        });
+
+        // Cetvel Sürükleme
+        function getPos(e) {
+            const rect = waveCanvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: cx - rect.left, y: cy - rect.top };
+        }
+        waveCanvas.addEventListener('mousedown', e => {
+            if (!state.showRuler) return;
+            const p = getPos(e), r = state.ruler;
+            if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
+                r.dragging = true; r.ox = p.x - r.x; r.oy = p.y - r.y;
+            }
+        });
+        waveCanvas.addEventListener('mousemove', e => {
+            if (!state.ruler.dragging) return;
+            const p = getPos(e);
+            state.ruler.x = p.x - state.ruler.ox;
+            state.ruler.y = p.y - state.ruler.oy;
+        });
+        window.addEventListener('mouseup', () => state.ruler.dragging = false);
+
+        // Oynat/Duraklat, Sıfırla, Tema
+        document.getElementById('playPauseBtn').addEventListener('click', () => {
+            state.isPlaying = !state.isPlaying;
+            document.getElementById('playPauseIcon').textContent = state.isPlaying ? '⏸' : '▶';
+            document.getElementById('playPauseLabel').textContent = state.isPlaying ? 'Duraklat' : 'Oynat';
+            document.getElementById('statusDot').className = state.isPlaying
+                ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse'
+                : 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        });
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            state.time = 0; state.isPlaying = true; state.stroboscope = false;
+            state.freq = 2.0; state.amp = 2.0; state.depth = 4.0;
+            state.obsAngle = 0; state.incAngle = 25; state.sourceDist = 120;
+            document.getElementById('freqSlider').value = 2.0;
+            document.getElementById('ampSlider').value = 2.0;
+            document.getElementById('depthSlider').value = 4.0;
+            document.getElementById('obsAngleSlider').value = 0;
+            document.getElementById('obsAngleVal').textContent = '0°';
+            document.getElementById('stroboscopeBadge').classList.add('hidden');
+            document.getElementById('stroboscopeBtnLabel').textContent = 'Stroboskop Modu: Kapalı';
+            updateReadouts();
+        });
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // Ölçüm Kayıt Tablosu
+        document.getElementById('recordBtn').addEventListener('click', () => {
+            const emptyRow = document.getElementById('emptyLogRow');
+            if (emptyRow) emptyRow.remove();
+            const { v, f, lambda } = calcPhysics();
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50';
+            tr.innerHTML = `<td class="py-1.5 px-2 font-medium">${f.toFixed(1)}</td><td class="py-1.5 px-2">${state.depth.toFixed(1)}</td><td class="py-1.5 px-2">${v.toFixed(1)}</td><td class="py-1.5 px-2 font-bold text-sky-600 dark:text-sky-400">${lambda.toFixed(1)}</td>`;
+            document.getElementById('logTableBody').prepend(tr);
+        });
+        document.getElementById('clearLogBtn').addEventListener('click', () => {
+            document.getElementById('logTableBody').innerHTML = '<tr id="emptyLogRow"><td colspan="4" class="py-4 text-center text-slate-400">Henüz kayıt yok.</td></tr>';
+        });
+
+        /* =========================================================
+           6. 10 SORULUK MİNİ DEĞERLENDİRME TESTİ
+           ========================================================= */
+        const questions = [
+            { q: "Derinliği sabit olan bir dalga leğeninde kaynağın frekansı artırılırsa su dalgalarının hızı (v) ve dalga boyu (λ) nasıl değişir?", opts: ["Hızı artar, dalga boyu azalır.", "Hızı değişmez, dalga boyu azalır.", "Hızı azalır, dalga boyu artar.", "Hem hızı hem dalga boyu artar."], a: 1, exp: "Su dalgalarının hızı yalnızca ortamın derinliğine bağlıdır. Derinlik sabit olduğundan v değişmez; v = λ·f gereği f artarsa λ azalır." },
+            { q: "Derin ortamdan sığ ortama geçen doğrusal su dalgaları için aşağıdakilerden hangisi kesinlikle doğrudur?", opts: ["Frekansı azalır.", "Hızı artar.", "Dalga boyu küçülür.", "Periyodu büyür."], a: 2, exp: "Sığ ortamda su dalgaları yavaşlar. Frekans ve periyot kaynağa bağlı olduğu için değişmez; hız azaldığı için dalga boyu küçülür." },
+            { q: "Doğrusal su dalgaları çukur bir engele asal eksene paralel gönderildiğinde nasıl yansır?", opts: ["Yine doğrusal olarak geri yansır.", "Odak noktasında (F) toplanacak şekilde daireselleşerek yansır.", "Dağılarak yansır.", "Yansımadan sönümlenir."], a: 1, exp: "Çukur engele paralel gelen doğrusal dalgalar odak noktasında toplanacak şekilde dairesel dalgalara dönüşür." },
+            { q: "Frekansı 2 Hz olan bir dalga kaynağının ürettiği dalgaların dalga boyu 12 cm ölçülüyor. Dalgaların hızı kaç cm/s'dir?", opts: ["6 cm/s", "10 cm/s", "14 cm/s", "24 cm/s"], a: 3, exp: "v = λ · f bağıntısından: v = 12 × 2 = 24 cm/s bulunur." },
+            { q: "Sığ ortamdan derin ortama eğik açıyla gelen bir su dalgası kırıldığında nasıl yön değiştirir?", opts: ["Normalden uzaklaşarak kırılır.", "Normale yaklaşarak kırılır.", "Doğrultusu değişmez.", "Tamamen yansır."], a: 0, exp: "Derin ortamda hız arttığı için kırılma açısı büyür; dalga normal çizgisinden uzaklaşarak kırılır." },
+            { q: "İki eş fazlı noktasal kaynağın oluşturduğu girişim deseninde iki dalga tepesinin üst üste gelmesiyle oluşan nokta nedir?", opts: ["Düğüm noktası", "Dalga katarı (yapıcı girişim)", "Odak noktası", "Sönüm çizgisi"], a: 1, exp: "İki tepe veya iki çukurun üst üste binmesiyle maksimum genlikli yapıcı girişim (dalga katarı) oluşur." },
+            { q: "Bir dalga leğeninde su dalgalarının frekansını ölçmek için kullanılan yarıklarla donatılmış dönen araca ne ad verilir?", opts: ["Ampermetre", "Osiloskop", "Stroboskop", "Dinamometre"], a: 2, exp: "Stroboskop, periyodik dalgaları duruyormuş gibi göstererek dalga boyu ve frekans ölçmeyi sağlar." },
+            { q: "Tümsek engele paralel gelen doğrusal su dalgaları engelden nasıl yansır?", opts: ["Engelin arkasındaki odak noktasından geliyormuş gibi dağılarak.", "Odak noktasında toplanarak.", "Doğrusal olarak.", "Sönümlenerek."], a: 0, exp: "Tümsek engel paralel dalgaları, kendi odak noktasından çıkıyormuş gibi çembersel olarak dağıtır." },
+            { q: "Periyodu 0.25 s olan bir su dalgası kaynağının frekansı kaç Hz'dir?", opts: ["0.5 Hz", "2 Hz", "4 Hz", "8 Hz"], a: 2, exp: "Frekans periyodun çarpmaya göre tersidir: f = 1 / T = 1 / 0.25 = 4 Hz." },
+            { q: "Bir su dalgasının bir tepe ile bir çukur arasındaki düşey uzaklığı 6 cm olduğuna göre dalganın genliği (A) kaç cm'dir?", opts: ["3 cm", "6 cm", "12 cm", "1.5 cm"], a: 0, exp: "Tepe ile çukur arasındaki düşey uzaklık 2A'dır. 2A = 6 cm ise genlik A = 3 cm bulunur." }
+        ];
+
+        let score = 0;
+        const answered = new Set();
+
+        function renderQuiz() {
+            const list = document.getElementById('quizList');
+            list.innerHTML = '';
+            score = 0;
+            answered.clear();
+            document.getElementById('quizScoreText').textContent = '0 / 100';
+            document.getElementById('quizProgressLabel').textContent = 'İlerleme: 0 / 10 soru yanıtlandı';
+            document.getElementById('quizPercentLabel').textContent = '%0';
+            document.getElementById('quizProgressBar').style.width = '0%';
+            document.getElementById('quizSummary').classList.add('hidden');
+
+            questions.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700';
+                const p = document.createElement('p');
+                p.className = 'text-sm font-semibold text-slate-900 dark:text-white mb-3';
+                p.textContent = `${idx + 1}. ${item.q}`;
+                card.appendChild(p);
+
+                const optsDiv = document.createElement('div');
+                optsDiv.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+                const fb = document.createElement('div');
+                fb.className = 'hidden mt-3 p-3 rounded-xl text-xs leading-relaxed';
+
+                item.opts.forEach((opt, oi) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'text-left px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition';
+                    b.textContent = `${String.fromCharCode(65 + oi)}) ${opt}`;
+                    b.addEventListener('click', () => {
+                        if (answered.has(idx)) return;
+                        answered.add(idx);
+                        const all = optsDiv.querySelectorAll('button');
+                        all.forEach(x => x.disabled = true);
+
+                        if (oi === item.a) {
+                            score += 10;
+                            b.className = 'text-left px-3 py-2 rounded-xl text-xs border border-emerald-500 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-900 dark:text-emerald-100 font-semibold';
+                            fb.className = 'mt-3 p-3 rounded-xl text-xs leading-relaxed bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100';
+                            fb.innerHTML = `<strong>✅ Doğru! (+10 puan)</strong> — ${item.exp}`;
+                        } else {
+                            b.className = 'text-left px-3 py-2 rounded-xl text-xs border border-rose-500 bg-rose-100 dark:bg-rose-900/50 text-rose-900 dark:text-rose-100 font-semibold';
+                            all[item.a].className = 'text-left px-3 py-2 rounded-xl text-xs border border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-100 font-semibold';
+                            fb.className = 'mt-3 p-3 rounded-xl text-xs leading-relaxed bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100';
+                            fb.innerHTML = `<strong>❌ Yanlış.</strong> Doğru cevap: <strong>${String.fromCharCode(65 + item.a)}</strong> — ${item.exp}`;
+                        }
+                        fb.classList.remove('hidden');
+
+                        const pct = Math.round((answered.size / questions.length) * 100);
+                        document.getElementById('quizScoreText').textContent = `${score} / 100`;
+                        document.getElementById('quizProgressLabel').textContent = `İlerleme: ${answered.size} / 10 soru yanıtlandı`;
+                        document.getElementById('quizPercentLabel').textContent = `%${pct}`;
+                        document.getElementById('quizProgressBar').style.width = `${pct}%`;
+
+                        if (answered.size === questions.length) {
+                            const sum = document.getElementById('quizSummary');
+                            sum.classList.remove('hidden');
+                            document.getElementById('quizSummaryText').textContent = `10 sorudan ${score / 10} doğru yaparak toplam ${score} puan aldınız.`;
+                        }
+                    });
+                    optsDiv.appendChild(b);
+                });
+
+                card.appendChild(optsDiv);
+                card.appendChild(fb);
+                list.appendChild(card);
+            });
+        }
+
+        document.getElementById('retryQuizBtn').addEventListener('click', renderQuiz);
+        document.getElementById('summaryRetryBtn').addEventListener('click', renderQuiz);
+
+        /* =========================================================
+           7. BAŞLATMA
+           ========================================================= */
+        window.addEventListener('resize', resizeAll);
+        window.onload = function () {
+            updateReadouts();
+            renderQuiz();
+            resizeAll();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
